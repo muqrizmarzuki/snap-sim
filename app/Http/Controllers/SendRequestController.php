@@ -52,20 +52,28 @@ class SendRequestController extends Controller
             $path = $parsedUrl['path'] ?? '/';
 
             $timestamp = Carbon::now()->format('Y-m-d\TH:i:sP');
-            $hash = hash('sha256', json_encode($validated['body'], JSON_UNESCAPED_SLASHES));
 
-            $data = 'POST:'.$path.':'.$hash.':'.$timestamp;
+            $bodyJson = json_encode($validated['body'] ?? [], JSON_UNESCAPED_SLASHES);
+
+            $hash = hash('sha256', $bodyJson);
+
+            $data = 'POST:' . $path . ':' . $hash . ':' . $timestamp;
+
             $signature = $this->sign($data, $privateKeyContent);
 
-            $response=  Http::timeout(120)->withoutVerifying()->withHeaders([
-                'Content-Type' => 'application/json',
-                'Accept' => 'application/json',
-                'X-TIMESTAMP' => $timestamp,
-                'X-SIGNATURE' => $signature,
-                'CHANNEL-ID' => '95221',
-                'X-PARTNER-ID' => 'muqriz_Dev',
-                'X-EXTERNAL-ID' => Carbon::now()->timestamp * 1000,
-            ])->post($validated['url'], $validated['body']);
+            $response = Http::timeout(120)
+                ->withoutVerifying()
+                ->withHeaders([
+                    'Content-Type' => 'application/json',
+                    'Accept' => 'application/json',
+                    'X-TIMESTAMP' => $timestamp,
+                    'X-SIGNATURE' => $signature,
+                    'CHANNEL-ID' => '95221',
+                    'X-PARTNER-ID' => 'muqriz_Dev',
+                    'X-EXTERNAL-ID' => Carbon::now()->timestamp * 1000,
+                ])
+                ->withBody($bodyJson, 'application/json')
+                ->post($validated['url']);
 
             return response()->json(
                 $response->json() ?? json_decode($response->body(), true)
