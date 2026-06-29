@@ -11,7 +11,7 @@ class MerchantProfileController extends Controller
     public function index(): JsonResponse
     {
         return response()->json(
-            MerchantProfile::select('id', 'name', 'base_url', 'api_version', 'partner_id', 'channel_id', 'client_key', 'client_secret', 'created_at', 'updated_at')
+            MerchantProfile::select('id', 'name', 'base_url', 'api_version', 'partner_id', 'channel_id', 'created_at', 'updated_at')
                 ->orderBy('name')
                 ->get()
         );
