@@ -259,19 +259,30 @@ function renderCollectionsTree() {
     state.collections.forEach(col => {
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between px-2 py-1 cursor-pointer select-none';
-        header.innerHTML = `
-            <span class="text-[#9db8a9] text-xs font-semibold uppercase tracking-wider">${col.name}</span>
-            <svg class="w-3 h-3 text-[#9db8a9] col-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>`;
+        const colNameSpan = document.createElement('span');
+        colNameSpan.className = 'text-[#9db8a9] text-xs font-semibold uppercase tracking-wider';
+        colNameSpan.textContent = col.name;
+        header.innerHTML = '<svg class="w-3 h-3 text-[#9db8a9] col-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>';
+        header.prepend(colNameSpan);
         const list = document.createElement('div');
         list.className = 'mb-2';
         col.endpoints.forEach(ep => {
             const item = document.createElement('div');
             item.className = 'sidebar-item flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer text-sm';
             item.dataset.endpoint = JSON.stringify(ep);
-            item.innerHTML = `
-                <span class="text-[#14b758] text-xs font-bold w-8 shrink-0">POST</span>
-                <span class="truncate">${ep.name}</span>
-                ${ep.service_code ? `<span class="ml-auto text-[#9db8a9] text-xs shrink-0">SC:${ep.service_code}</span>` : ''}`;
+            const postBadge = document.createElement('span');
+            postBadge.className = 'text-[#14b758] text-xs font-bold w-8 shrink-0';
+            postBadge.textContent = 'POST';
+            const epNameSpan = document.createElement('span');
+            epNameSpan.className = 'truncate';
+            epNameSpan.textContent = ep.name;
+            item.append(postBadge, epNameSpan);
+            if (ep.service_code) {
+                const scSpan = document.createElement('span');
+                scSpan.className = 'ml-auto text-[#9db8a9] text-xs shrink-0';
+                scSpan.textContent = 'SC:' + ep.service_code;
+                item.appendChild(scSpan);
+            }
             item.addEventListener('click', () => loadEndpoint(ep, item));
             list.appendChild(item);
         });
@@ -291,10 +302,15 @@ function renderSavedList() {
     state.savedRequests.forEach(req => {
         const item = document.createElement('div');
         item.className = 'sidebar-item flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-sm group';
-        item.innerHTML = `
-            <span class="truncate">${req.name}</span>
-            <button class="hidden group-hover:block text-red-400 hover:text-red-300 text-xs px-1" onclick="deleteSavedRequest(event, ${req.id})">&#x2715;</button>`;
-        item.addEventListener('click', (e) => { if (!e.target.matches('button')) loadSavedRequest(req); });
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'truncate';
+        nameSpan.textContent = req.name;
+        const btn = document.createElement('button');
+        btn.className = 'hidden group-hover:block text-red-400 hover:text-red-300 text-xs px-1';
+        btn.textContent = '✕';
+        btn.addEventListener('click', (e) => deleteSavedRequest(e, req.id));
+        item.append(nameSpan, btn);
+        item.addEventListener('click', (e) => { if (e.target !== btn) loadSavedRequest(req); });
         el.appendChild(item);
     });
 }
@@ -351,11 +367,22 @@ function renderParamFields(params) {
     container.innerHTML = '';
     params.forEach(param => {
         const wrapper = document.createElement('div');
-        wrapper.innerHTML = `
-            <label class="text-xs text-[#9db8a9] mb-1 block">${param.label}${param.required ? ' <span class="text-red-400">*</span>' : ''}</label>
-            <input type="text" data-param-key="${param.key}" value="${param.default || ''}"
-                placeholder="${param.default || param.label}"
-                class="w-full bg-[#29382f] text-white placeholder:text-[#9db8a9] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#14b758]" />`;
+        const label = document.createElement('label');
+        label.className = 'text-xs text-[#9db8a9] mb-1 block';
+        label.textContent = param.label;
+        if (param.required) {
+            const star = document.createElement('span');
+            star.className = 'text-red-400';
+            star.textContent = ' *';
+            label.appendChild(star);
+        }
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.dataset.paramKey = param.key;
+        input.value = param.default || '';
+        input.placeholder = param.default || param.label;
+        input.className = 'w-full bg-[#29382f] text-white placeholder:text-[#9db8a9] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#14b758]';
+        wrapper.append(label, input);
         container.appendChild(wrapper);
     });
 }
