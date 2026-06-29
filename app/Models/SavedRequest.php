@@ -11,6 +11,8 @@ class SavedRequest extends Model
         'name', 'url', 'body', 'signature_type', 'access_token', 'merchant_profile_id',
     ];
 
+    protected $hidden = ['access_token'];
+
     protected $casts = [
         'body' => 'array',
     ];

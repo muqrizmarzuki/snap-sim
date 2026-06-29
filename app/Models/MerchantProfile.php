@@ -13,6 +13,8 @@ class MerchantProfile extends Model
         'client_key', 'private_key', 'client_secret',
     ];
 
+    protected $hidden = ['private_key', 'client_secret'];
+
     public function savedRequests(): HasMany
     {
         return $this->hasMany(SavedRequest::class);
